@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fine Management - Smart Library</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+
+            <h2>📚 Smart Library</h2>
+
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/books">Manage Books</a>
+                <a href="/students">Students</a>
+                <a href="{{ url_for('issue_books') }}">Issue Books</a>
+                <a href="{{ url_for('return_books') }}">Return Books</a>
+                <a href="{{ url_for('fines') }}" class="active">Fine Management</a>
+                <a href="/logout" class="logout">Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <h1>Fine Management 💰</h1>
+                <p>Track overdue book fines</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <section class="stats-container">
+
+                <div class="stat-card">
+                    <h3>Total Fine Amount</h3>
+                    <h1>₹{{ "%.2f"|format(total_fines) }}</h1>
+                    <p>All recorded fines</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Fine Records</h3>
+                    <h1>{{ fine_records|length }}</h1>
+                    <p>Late book returns</p>
+                </div>
+
+            </section>
+
+            <section class="activity-section">
+
+                <h2>Student Fine Records</h2>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Fine</th>
+                            <th>Payment Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in fine_records %}
+
+                        <tr>
+                            <td>{{ record.student_name }}</td>
+                            <td>{{ record.email }}</td>
+                            <td>{{ record.book_name }}</td>
+                            <td>{{ record.issue_date }}</td>
+                            <td>{{ record.due_date }}</td>
+                            <td>{{ record.return_date or "Not Returned" }}</td>
+                            <td style="color: #dc2626; font-weight: bold;">
+                                ₹{{ "%.2f"|format(record.fine_amount) }}
+                            </td>
+
+                            <td>
+                                {% if record.payment_status == 'Paid' %}
+                                <span class="paid-status">Paid ✅</span>
+                                {% else %}
+                                <span class="unpaid-status">Unpaid ❌</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if record.payment_status != 'Paid' %}
+                                <form action="{{ url_for('mark_fine_paid', issue_id=record.id) }}" method="POST">
+                                    <button type="submit" class="pay-button">
+                                        Mark as Paid
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span>Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <td colspan="9">No fine records found.</td>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

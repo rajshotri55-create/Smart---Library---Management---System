@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Library Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h2>📚 Smart Library</h2>
+
+            <nav>
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/books">Manage Books</a>
+                <a href="/students">Students</a>
+                <a href="{{ url_for('issue_books') }}">Issue Books</a>
+                <a href="{{ url_for('return_books') }}">Return Books</a>
+                <a href="{{ url_for('fines') }}">Fine Management</a>
+                <a href="/logout" class="logout">Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <header class="topbar">
+                <h1>Dashboard</h1>
+                <p>Welcome, Admin 👋</p>
+            </header>
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <section class="stats-container">
+
+                <div class="stat-card">
+                    <h3>Total Books</h3>
+                    <h1>{{ total_books }}</h1>
+                    <p>Books in library</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <h1>{{ total_students }}</h1>
+                    <p>Registered students</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Issued Books</h3>
+                    <h1>{{ issued_books }}</h1>
+                    <p>Currently issued</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Available Books</h3>
+                    <h1>{{ available_books }}</h1>
+                    <p>Ready to issue</p>
+                </div>
+
+            </section>
+
+
+            <!-- DASHBOARD CHARTS -->
+
+            <section class="charts-section">
+
+                <h2>Library Analytics 📊</h2>
+
+                <div class="charts-grid">
+
+                    <!-- DOUGHNUT CHART -->
+
+                    <div class="chart-card">
+
+                        <h3>Book Availability</h3>
+
+                        <div class="chart-wrapper">
+                            <canvas id="bookChart"></canvas>
+                        </div>
+
+                    </div>
+
+
+                    <!-- BAR CHART -->
+
+                    <div class="chart-card">
+
+                        <h3>Library Overview</h3>
+
+                        <div class="chart-wrapper">
+                            <canvas id="overviewChart"></canvas>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RECENT ACTIVITY -->
+
+            <section class="activity-section">
+
+                <h2>Recent Library Activity</h2>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Book Name</th>
+                            <th>Student</th>
+                            <th>Activity</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for activity in recent_activities %}
+
+                        <tr>
+                            <td>{{ activity.book_name }}</td>
+                            <td>{{ activity.student_name }}</td>
+                            <td>{{ activity.activity }}</td>
+                            <td>{{ activity.activity_date }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4">No recent activities yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- CHART.JS SCRIPT -->
+
+    <script>
+
+    // GET DATA FROM FLASK
+
+    const availableBooks = Number("{{ available_books }}");
+    const issuedBooks = Number("{{ issued_books }}");
+    const totalBooks = Number("{{ total_books }}");
+    const totalStudents = Number("{{ total_students }}");
+
+
+    // DOUGHNUT CHART
+
+    const bookChart = document.getElementById("bookChart");
+
+    new Chart(bookChart, {
+        type: "doughnut",
+
+        data: {
+            labels: ["Available Books", "Issued Books"],
+
+            datasets: [{
+                data: [availableBooks, issuedBooks],
+
+                backgroundColor: [
+                    "#22c55e",
+                    "#3b82f6"
+                ],
+
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+
+    // BAR CHART
+
+    const overviewChart = document.getElementById("overviewChart");
+
+    new Chart(overviewChart, {
+        type: "bar",
+
+        data: {
+            labels: [
+                "Total Books",
+                "Students",
+                "Issued",
+                "Available"
+            ],
+
+            datasets: [{
+                label: "Library Statistics",
+
+                data: [
+                    totalBooks,
+                    totalStudents,
+                    issuedBooks,
+                    availableBooks
+                ],
+
+                backgroundColor: [
+                    "#6366f1",
+                    "#f59e0b",
+                    "#3b82f6",
+                    "#22c55e"
+                ],
+
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+
+</html>

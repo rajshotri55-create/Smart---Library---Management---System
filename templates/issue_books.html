@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Issue Books - Smart Library</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h2>📚 Smart Library</h2>
+
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('books') }}">Manage Books</a>
+                <a href="{{ url_for('students') }}">Students</a>
+                <a href="{{ url_for('issue_books') }}" class="active">Issue Books</a>
+                <a href="{{ url_for('return_books') }}">Return Books</a>
+                <a href="{{ url_for('fines') }}">Fine Management</a>
+                <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <header class="topbar">
+                <h1>Issue Books 📖</h1>
+                <p>Welcome, Admin 👋</p>
+            </header>
+
+            <section class="issue-section">
+
+                <h2>Issue a Book</h2>
+
+                <p class="section-description">
+                    Issue a book to a registered student.
+                </p>
+
+                <form action="{{ url_for('issue_book') }}" method="POST">
+
+                    <div class="form-group">
+
+                        <label>Select Student</label>
+
+                        <select name="student_id" required>
+
+                            <option value="">Choose Student</option>
+
+                            {% for student in students %}
+                            <option value="{{ student.id }}">
+                                {{ student.name }} ({{ student.email }})
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Select Book</label>
+
+                        <select name="book_id" required>
+
+                            <option value="">Choose Book</option>
+
+                            {% for book in books %}
+                            {% if book.quantity > 0 %}
+                            <option value="{{ book.id }}">
+                                {{ book.title }} (Available: {{ book.quantity }})
+                            </option>
+                            {% endif %}
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Issue Date</label>
+
+                        <input type="date" name="issue_date" required>
+
+                    </div>
+
+                    <button type="submit">📚 Issue Book</button>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

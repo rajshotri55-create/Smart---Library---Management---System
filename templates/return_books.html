@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Return Books - Smart Library</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h2>📚 Smart Library</h2>
+
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('books') }}">Manage Books</a>
+                <a href="{{ url_for('students') }}">Students</a>
+                <a href="{{ url_for('issue_books') }}">Issue Books</a>
+                <a href="{{ url_for('return_books') }}" class="active">Return Books</a>
+                <a href="{{ url_for('fines') }}">Fine Management</a>
+                <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <header class="topbar">
+                <h1>Return Books 📚</h1>
+                <p>Welcome, Admin 👋</p>
+            </header>
+
+            <section class="return-section">
+
+                <h2>Currently Issued Books</h2>
+
+                <p class="section-description">
+                    Manage books returned by students.
+                </p>
+
+                <div class="return-table-container">
+
+                    <table class="return-table">
+
+                        <thead>
+                            <tr>
+                                <th>Issue ID</th>
+                                <th>Book Name</th>
+                                <th>Student Name</th>
+                                <th>Issue Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in issued_books %}
+
+                            <tr>
+
+                                <td>{{ item.id }}</td>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.issue_date }}</td>
+
+                                <td>
+                                    <span class="status-issued">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <form action="{{ url_for('return_book', issue_id=item.id) }}" method="POST">
+
+                                        <button type="submit" class="return-btn">
+                                            Return Book
+                                        </button>
+
+                                    </form>
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    No books currently issued.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
